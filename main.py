@@ -1,6 +1,13 @@
 import random
+import time 
 vocable_list = [("hund", "dog"), ("katze", "cat"), ("haus", "house")]
+def delay(seconds: float) -> None:
+    time.sleep(seconds)
 
+print("Hello user!")
+username = input("How would you like to be called?\n—>")
+print(f"Okay, You'll be called {username} from now on")
+delay(0.8)
 def add_vocab():
     german = input("What german word would you like to index?\n—> ").lower()
     english = input("What is the cooherant translation to that, in english?\n—> ").lower()

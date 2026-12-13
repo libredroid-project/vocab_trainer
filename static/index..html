@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vocabulary Trainer</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 0 16px; }
+    input, button { font-size: 16px; padding: 10px; margin: 4px 0; box-sizing: border-box; }
+    input { width: 100%; }
+    #question { font-size: 24px; }
+  </style>
+</head>
+<body>
+  <h1>Vocabulary Trainer</h1>
+
+  <h2>New word</h2>
+  <input id="german" placeholder="German">
+  <input id="english" placeholder="English">
+  <button onclick="saveWord()">Save</button>
+  <p id="info"></p>
+
+  <h2>Quiz</h2>
+  <button onclick="startQuiz()">Start quiz</button>
+  <p id="question"></p>
+  <input id="answer" placeholder="In English">
+  <button id="check" onclick="checkAnswer()" disabled>Check</button>
+  <p id="feedback"></p>
+
+  <script>
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const $ = (id) => document.getElementById(id);
+    let queue = [];
+
+    async function post(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return res.json();
+    }
+
+    async function saveWord() {
+      const data = await post("/api/vocab", {
+        german: $("german").value,
+        english: $("english").value,
+      });
+      $("info").textContent = data.message || data.error;
+      if (data.message) $("german").value = $("english").value = "";
+    }
+
+    async function startQuiz() {
+      queue = await (await fetch("/api/quiz")).json();
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      $("feedback").textContent = "";
+      $("answer").value = "";
+      $("check").disabled = queue.length === 0;
+      $("question").textContent = queue[0] || "You answered all questions!";
+      $("answer").focus();
+    }
+
+    async function checkAnswer() {
+      $("check").disabled = true;
+      const data = await post("/api/check", {
+        german: queue.shift(),
+        answer: $("answer").value,
+      });
+      $("feedback").textContent = data.correct ? "Correct!" : `Wrong, the answer is: ${data.solution}`;
+      await delay(1200);
+      nextQuestion();
+    }
+  </script>
+</body>
+</html>
