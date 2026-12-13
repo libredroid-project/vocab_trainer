@@ -2,8 +2,8 @@ import random
 vocable_list = [("hund", "dog"), ("katze", "cat"), ("haus", "house")]
 
 def add_vocab():
-    german = input("What german word would you like to index?").lower
-    english = input("What is the cooherant translation to that, in english?").lower
+    german = input("What german word would you like to index?\n—> ").lower()
+    english = input("What is the cooherant translation to that, in english?\n—> ").lower()
     vocable_list.append((german, english)) 
     print(f"Saved: {german} = {english}")
     
@@ -11,7 +11,8 @@ def quiz():
     queue = vocable_list.copy()
     random.shuffle(queue)
     for german,english in vocable_list :
-        answer = input(f"What is the meaning of {german} in english?")
+        print(f"What is the meaning of {german} in english?")
+        answer = input("-> ")
         if answer.lower() == english:
             print("You're correct!")
         else : 
@@ -19,7 +20,7 @@ def quiz():
     print("Your answerd all questions") 
     
 while True:
-    choice = input("\n1 = add vocab, 2 = quiz, 3 = quit: ")
+    choice = input("1 = add vocab, 2 = quiz, 3 = quit: ")
     if choice == "1":
         add_vocab()
     elif choice == "2":
